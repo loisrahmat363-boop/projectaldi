@@ -1,11 +1,15 @@
 package com.example.projectaldi
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,8 +17,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -22,7 +29,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,8 +41,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,9 +54,6 @@ import com.example.projectaldi.ui.theme.ProjectAldiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +67,11 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh data when returning from DetailActivity
+    }
 }
 
 @Composable
@@ -69,35 +80,17 @@ fun BukuCatatanScreen() {
     val dao = remember { AppDatabase.getDatabase(context).bukuCatatanDao() }
     val scope = rememberCoroutineScope()
 
-    var judul by rememberSaveable { mutableStateOf("") }
-    var kategori by rememberSaveable { mutableStateOf("") }
-    var isi by rememberSaveable { mutableStateOf("") }
-
-    var judulError by rememberSaveable { mutableStateOf<String?>(null) }
-    var kategoriError by rememberSaveable { mutableStateOf<String?>(null) }
-    var isiError by rememberSaveable { mutableStateOf<String?>(null) }
-
-    var idEdit by rememberSaveable { mutableStateOf<Int?>(null) }
     var idHapus by rememberSaveable { mutableStateOf<Int?>(null) }
-
     val daftarCatatan = remember { mutableStateListOf<BukuCatatanEntity>() }
 
-    suspend fun muatUlang() {
-        val data = withContext(Dispatchers.IO) {
-            dao.getAllCatatan()
+    fun muatUlang() {
+        scope.launch {
+            val data = withContext(Dispatchers.IO) {
+                dao.getAllCatatan()
+            }
+            daftarCatatan.clear()
+            daftarCatatan.addAll(data)
         }
-        daftarCatatan.clear()
-        daftarCatatan.addAll(data)
-    }
-
-    fun resetForm() {
-        judul = ""
-        kategori = ""
-        isi = ""
-        judulError = null
-        kategoriError = null
-        isiError = null
-        idEdit = null
     }
 
     LaunchedEffect(Unit) {
@@ -119,9 +112,8 @@ fun BukuCatatanScreen() {
                             withContext(Dispatchers.IO) {
                                 dao.deleteById(id)
                             }
-                            if (idEdit == id) resetForm()
                             muatUlang()
-                            Toast.makeText(context, "Catatan dihapus", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Catatan berhasil dihapus", Toast.LENGTH_SHORT).show()
                         }
                     }
                 ) {
@@ -139,151 +131,101 @@ fun BukuCatatanScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = if (idEdit == null) "Tambah Catatan" else "Edit Catatan",
-            fontSize = 20.sp,
-            color = MaterialTheme.colorScheme.primary
-        )
-        HorizontalDivider()
-
-        OutlinedTextField(
-            value = judul,
-            onValueChange = {
-                judul = it
-                judulError = null
-            },
-            label = { Text("Judul") },
-            isError = judulError != null,
-            supportingText = { judulError?.let { Text(it) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        OutlinedTextField(
-            value = kategori,
-            onValueChange = {
-                kategori = it
-                kategoriError = null
-            },
-            label = { Text("Kategori (mis. Kuliah, Pribadi)") },
-            isError = kategoriError != null,
-            supportingText = { kategoriError?.let { Text(it) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        OutlinedTextField(
-            value = isi,
-            onValueChange = {
-                isi = it
-                isiError = null
-            },
-            label = { Text("Isi Catatan") },
-            minLines = 2,
-            isError = isiError != null,
-            supportingText = { isiError?.let { Text(it) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = {
-                    var isValid = true
-                    if (judul.isBlank()) {
-                        judulError = "Judul wajib diisi!"
-                        isValid = false
-                    }
-                    if (kategori.isBlank()) {
-                        kategoriError = "Kategori wajib diisi!"
-                        isValid = false
-                    }
-                    if (isi.isBlank()) {
-                        isiError = "Isi catatan wajib diisi!"
-                        isValid = false
-                    }
-                    if (!isValid) return@Button
-
-                    val sedangEdit = idEdit
-                    val judulFinal = judul.trim()
-                    val kategoriFinal = kategori.trim()
-                    val isiFinal = isi.trim()
-                    val tanggalLama = daftarCatatan.firstOrNull { it.id == sedangEdit }?.tanggalDibuat
-                    val tanggalBaru = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault()).format(Date())
-
-                    scope.launch {
-                        withContext(Dispatchers.IO) {
-                            if (sedangEdit == null) {
-                                dao.insertCatatan(
-                                    BukuCatatanEntity(
-                                        judul = judulFinal,
-                                        isi = isiFinal,
-                                        kategori = kategoriFinal,
-                                        tanggalDibuat = tanggalBaru
-                                    )
-                                )
-                            } else {
-                                dao.updateCatatan(
-                                    BukuCatatanEntity(
-                                        id = sedangEdit,
-                                        judul = judulFinal,
-                                        isi = isiFinal,
-                                        kategori = kategoriFinal,
-                                        tanggalDibuat = tanggalLama ?: tanggalBaru
-                                    )
-                                )
-                            }
-                        }
-                        muatUlang()
-                        resetForm()
-                        Toast.makeText(
-                            context,
-                            if (sedangEdit == null) "Catatan tersimpan" else "Catatan diperbarui",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                },
-                modifier = Modifier.weight(1f)
+        // Box Header dengan Gambar & Komponen UI (Row, Column, Text, Image)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start
             ) {
-                Text(if (idEdit == null) "Simpan Catatan" else "Perbarui Catatan")
-            }
-
-            if (idEdit != null) {
-                OutlinedButton(onClick = { resetForm() }) {
-                    Text("Batal")
+                Image(
+                    painter = painterResource(id = R.drawable.ic_note_logo),
+                    contentDescription = "Logo Aplikasi Catatan",
+                    modifier = Modifier.size(56.dp)
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column {
+                    Text(
+                        text = "Aplikasi Buku Catatan",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = "Kelola catatan harian Anda dengan mudah",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    )
                 }
             }
         }
 
+        // Tombol Tambah Catatan Baru (Menggunakan Explicit Intent ke DetailActivity)
+        Button(
+            onClick = {
+                val intent = Intent(context, DetailActivity::class.java).apply {
+                    putExtra("NOTE_ID", -1)
+                }
+                context.startActivity(intent)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text("+ Tambah Catatan Baru", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
+
         HorizontalDivider()
 
-        Text(
-            text = "Daftar Catatan (${daftarCatatan.size})",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Daftar Catatan (${daftarCatatan.size})",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+            OutlinedButton(onClick = { muatUlang() }) {
+                Text("Refresh")
+            }
+        }
 
         if (daftarCatatan.isEmpty()) {
-            Text(
-                text = "Belum ada catatan",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Belum ada catatan.\nKlik tombol di atas untuk menambah!",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp
+                )
+            }
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(daftarCatatan, key = { it.id }) { catatan ->
                     CatatanCard(
                         catatan = catatan,
                         onEdit = {
-                            judul = catatan.judul
-                            kategori = catatan.kategori
-                            isi = catatan.isi
-                            judulError = null
-                            kategoriError = null
-                            isiError = null
-                            idEdit = catatan.id
+                            // Explicit Intent ke DetailActivity untuk mengedit catatan
+                            val intent = Intent(context, DetailActivity::class.java).apply {
+                                putExtra("NOTE_ID", catatan.id)
+                            }
+                            context.startActivity(intent)
                         },
                         onDelete = {
                             idHapus = catatan.id
@@ -303,33 +245,52 @@ fun CatatanCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = catatan.judul,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = catatan.kategori,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = catatan.judul,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Text(
-                text = "${catatan.kategori} • ${catatan.tanggalDibuat}",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                text = catatan.tanggalDibuat,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = catatan.isi,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onEdit) {
                     Text("Edit")
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 TextButton(onClick = onDelete) {
                     Text("Hapus", color = MaterialTheme.colorScheme.error)
                 }
