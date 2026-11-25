@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2410080013_MUHAMMAD ALDI PRIYONO_BUKU CATATAN</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #1c1b1f;
+            line-height: 1.5;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #6750A4;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #6750A4;
+            margin: 0;
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .header p {
+            margin: 4px 0 0 0;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .identitas-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: #F3EDF7;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .identitas-table td {
+            padding: 8px 12px;
+            font-size: 13.5px;
+            border-bottom: 1px solid #E8DEF8;
+        }
+        .identitas-table td.label {
+            font-weight: bold;
+            width: 28%;
+            color: #1D192B;
+        }
+        .identitas-table td.value a {
+            color: #6750A4;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+        .section-title {
+            background: #6750A4;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+        .checklist-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 12.5px;
+        }
+        .checklist-table th, .checklist-table td {
+            border: 1px solid #ddd;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .checklist-table th {
+            background-color: #E8DEF8;
+            color: #1D192B;
+        }
+        .screen-box {
+            border: 2px solid #6750A4;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+            background: #FAF7FD;
+            page-break-inside: avoid;
+        }
+        .screen-header {
+            font-weight: bold;
+            font-size: 15px;
+            color: #6750A4;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #E8DEF8;
+            padding-bottom: 6px;
+        }
+        .screen-desc {
+            font-size: 12.5px;
+            margin: 4px 0 12px 0;
+            color: #444;
+        }
+
+        /* Simulated Phone UI Styles */
+        .phone-mockup {
+            max-width: 340px;
+            margin: 0 auto;
+            background: #121318;
+            border-radius: 24px;
+            border: 8px solid #2b2b36;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            color: #e3e2e6;
+            font-family: Roboto, sans-serif;
+            text-align: left;
+            overflow: hidden;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+        .phone-status-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #c4c6d0;
+            padding: 4px 8px 10px 8px;
+            font-weight: bold;
+        }
+        .app-banner {
+            background: #2b304d;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .app-banner-icon {
+            width: 40px;
+            height: 40px;
+            background: #4a4458;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d0bcff;
+            font-size: 20px;
+        }
+        .app-banner-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #e3e2e6;
+        }
+        .app-banner-sub {
+            font-size: 11px;
+            color: #c4c6d0;
+        }
+        .btn-blue {
+            background: #3b82f6;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .section-header-title {
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .btn-refresh {
+            border: 1px solid #44474e;
+            border-radius: 16px;
+            padding: 4px 12px;
+            font-size: 11px;
+        }
+        .note-card {
+            background: #1e1f25;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid #2d2f38;
+        }
+        .note-card-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        .note-category {
+            color: #60a5fa;
+            font-size: 11px;
+        }
+        .note-date {
+            font-size: 10px;
+            color: #8e9099;
+            margin-bottom: 8px;
+        }
+        .note-content {
+            font-size: 11px;
+            color: #c4c6d0;
+            line-height: 1.4;
+            max-height: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .note-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #93b3f8;
+            font-weight: 600;
+        }
+        .input-field {
+            border: 1px solid #8e9099;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            background: transparent;
+        }
+        .input-label {
+            font-size: 9px;
+            color: #c4c6d0;
+            margin-bottom: 2px;
+        }
+        .input-val {
+            font-size: 12px;
+            color: #e3e2e6;
+        }
+        .modal-overlay {
+            background: rgba(0,0,0,0.7);
+            padding: 16px;
+            border-radius: 16px;
+        }
+        .modal-card {
+            background: #2b2b36;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+        .modal-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #e3e2e6;
+        }
+        .modal-text {
+            font-size: 12px;
+            color: #c4c6d0;
+            margin-bottom: 20px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 11.5px;
+            color: #777;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; width: 100%; max-width: 100%; padding: 0; }
+            .screen-box { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Laporan UTS Project-Based</h1>
+        <p>Pemrograman Aplikasi Perangkat Bergerak (Android)</p>
+    </div>
+
+    <table class="identitas-table">
+        <tr>
+            <td class="label">Nama Mahasiswa</td>
+            <td class="value">: <strong>MUHAMMAD ALDI PRIYONO</strong></td>
+        </tr>
+        <tr>
+            <td class="label">NIM</td>
+            <td class="value">: <strong>2410080013</strong></td>
+        </tr>
+        <tr>
+            <td class="label">Nama Aplikasi</td>
+            <td class="value">: <strong>Buku Catatan (projectaldi)</strong></td>
+        </tr>
+        <tr>
+            <td class="label">URL Repository GitHub</td>
+            <td class="value">: <a href="https://github.com/loisrahmat363-boop/projectaldi" target="_blank">https://github.com/loisrahmat363-boop/projectaldi</a></td>
+        </tr>
+    </table>
+
+    <div class="section-title">Dokumen Tampilan Layar Aplikasi</div>
+
+    <!-- Screen 1: MainActivity.kt -->
+    <div class="screen-box">
+        <div class="screen-header">
+            <span>Tampilan Layar 1: Beranda & Daftar Catatan</span>
+            <span>Nama File: MainActivity.kt</span>
+        </div>
+        <div class="screen-desc">Deskripsi: Menampilkan header logo (Box, Row, Image), tombol tambah catatan baru (Explicit Intent), serta daftar catatan tersimpan di Room DB (LazyColumn).</div>
+
+        <div class="phone-mockup">
+            <div class="phone-status-bar">
+                <span>11.17</span>
+                <span>📶 🔋 68%</span>
+            </div>
+            <div class="app-banner">
+                <div class="app-banner-icon">☰</div>
+                <div>
+                    <div class="app-banner-title">Aplikasi Buku Catatan</div>
+                    <div class="app-banner-sub">Kelola catatan harian Anda dengan mudah</div>
+                </div>
+            </div>
+            <div class="btn-blue">+ Tambah Catatan Baru</div>
+            <div class="section-header-row">
+                <div class="section-header-title">Daftar Catatan (1)</div>
+                <div class="btn-refresh">Refresh</div>
+            </div>
+            <div class="note-card">
+                <div class="note-card-header">
+                    <span>keseharian</span>
+                    <span class="note-category">tugas</span>
+                </div>
+                <div class="note-date">24 Nov 2026, 11:17</div>
+                <div class="note-content">
+                    Pada bagian prototype, kelompok kami membuat desain produk yang bernama Kompokin.<br><br>
+                    Seperti yang terlihat pada gambar, produk kami terdiri dari dua bagian utama.<br><br>
+                    Pertama, kit kompos rumah tangga yang berupa wadah kompos beserta perlengkapan pendukung untuk membantu mengolah sampah organik.
+                </div>
+                <div class="note-actions">
+                    <span>Edit</span>
+                    <span>Hapus</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: DetailActivity.kt -->
+    <div class="screen-box">
+        <div class="screen-header">
+            <span>Tampilan Layar 2: Form Tambah & Edit Catatan</span>
+            <span>Nama File: DetailActivity.kt</span>
+        </div>
+        <div class="screen-desc">Deskripsi: Menerima intent data NOTE_ID, menyediakan input OutlinedTextField dengan Client-Side Validation real-time, serta penanganan rotasi layar (rememberSaveable).</div>
+
+        <div class="phone-mockup">
+            <div class="phone-status-bar">
+                <span>11.19</span>
+                <span>📶 🔋 68%</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; font-weight:bold; font-size:16px;">
+                <span>←</span>
+                <span>Edit Catatan</span>
+            </div>
+            <div class="app-banner">
+                <div class="app-banner-icon">≡</div>
+                <div>
+                    <div class="app-banner-title">Form Edit Catatan</div>
+                    <div class="app-banner-sub">Lengkapi judul, kategori, dan isi catatan di bawah ini.</div>
+                </div>
+            </div>
+
+            <div class="input-field">
+                <div class="input-label">Judul Catatan</div>
+                <div class="input-val">keseharian</div>
+            </div>
+            <div class="input-field">
+                <div class="input-label">Kategori (mis. Kuliah, Tugas, Pribadi)</div>
+                <div class="input-val">tugas</div>
+            </div>
+            <div class="input-field" style="height:80px;">
+                <div class="input-label">Isi Catatan</div>
+                <div class="input-val">Pada bagian prototype, kelompok kami membuat desain produk yang bernama Kompokin...</div>
+            </div>
+
+            <div class="btn-blue" style="margin-top:10px;">Update Catatan</div>
+        </div>
+    </div>
+
+    <!-- Screen 3: Dialog Hapus / Validasi -->
+    <div class="screen-box">
+        <div class="screen-header">
+            <span>Tampilan Layar 3: Konfirmasi Hapus & Dialog CRUD</span>
+            <span>Nama File: MainActivity.kt</span>
+        </div>
+        <div class="screen-desc">Deskripsi: Menampilkan AlertDialog konfirmasi sebelum menghapus catatan dari Room DB serta penanganan operasi Delete.</div>
+
+        <div class="phone-mockup">
+            <div class="phone-status-bar">
+                <span>11.19</span>
+                <span>📶 🔋 68%</span>
+            </div>
+            <div class="modal-overlay">
+                <div class="modal-card">
+                    <div class="modal-title">Konfirmasi Hapus</div>
+                    <div class="modal-text">Yakin ingin menghapus catatan "keseharian"?</div>
+                    <div class="modal-actions">
+                        <span style="color:#60a5fa;">Batal</span>
+                        <span style="color:#f87171;">Ya, Hapus</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Laporan UTS Project-Based Pemrograman Android | Muhammad Aldi Priyono - 2410080013
+    </div>
+</div>
+
+</body>
+</html>
